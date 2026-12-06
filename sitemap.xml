@@ -83,22 +83,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://alcanox.com/es/derecho-informatico/" />
   </url>
 
-  <!-- ANALISIS FORENSE -->
-  <url>
-    <loc>https://alcanox.com/es/forense/</loc>
-    <lastmod>2026-10-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://alcanox.com/es/forense/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://alcanox.com/en/forense/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://alcanox.com/es/forense/" />
-  </url>
-  <url>
-    <loc>https://alcanox.com/en/forense/</loc>
-    <lastmod>2026-10-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="es" href="https://alcanox.com/es/forense/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://alcanox.com/en/forense/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://alcanox.com/es/forense/" />
-  </url>
-
   <!-- PRECIOS -->
   <url>
     <loc>https://alcanox.com/es/precios/</loc>
