@@ -1,4 +1,30 @@
 (() => {
+  const locale = window.location.pathname.match(/^\/(en|es)(?:\/|$)/i)?.[1]?.toLowerCase() || 'es';
+  const forensicUrl = `https://forense.alcanox.com/${locale === 'en' ? 'en/' : ''}`;
+  const legacyForensicPath = /^\/(?:en|es)\/forense(?:\/|\.html?$)/i;
+
+  if (legacyForensicPath.test(window.location.pathname)) {
+    window.location.replace(forensicUrl);
+    return;
+  }
+
+  const updateForensicLinks = () => {
+    document.querySelectorAll('a[href]').forEach((link) => {
+      try {
+        const target = new URL(link.getAttribute('href'), window.location.href);
+        if (target.origin === window.location.origin && legacyForensicPath.test(target.pathname)) {
+          link.href = forensicUrl;
+        }
+      } catch (error) {
+      }
+    });
+  };
+
+  updateForensicLinks();
+  new MutationObserver(updateForensicLinks).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+(() => {
   const documentRoot = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const sharedStyles = /(?:^|\/)(?:topbar|page-transition|mobile|responsive)\.css(?:[?#]|$)/i;
