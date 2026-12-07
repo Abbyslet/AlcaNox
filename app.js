@@ -1489,7 +1489,7 @@
     var grid = document.getElementById("threatNewsGrid");
     var status = document.getElementById("threatNewsStatus");
     var newsFeedUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://thehackernews.com/feeds/posts/default?alt=rss");
-    var cacheKey = "alcanox-real-cyber-news-v1";
+    var cacheKey = "alcanox-real-cyber-news-v2";
     var refreshInterval = 45 * 60 * 1000;
     var newsLoaded = false;
     var newsInterval = 0;
@@ -1540,6 +1540,34 @@
       return /^https:\/\//i.test(imageUrl) ? imageUrl : "";
     }
 
+    function newsTimestamp(item) {
+      var timestamp = Date.parse(item && item.date ? item.date : "");
+      return Number.isFinite(timestamp) ? timestamp : 0;
+    }
+
+    function isRecentNews(item) {
+      var timestamp = newsTimestamp(item);
+      var now = Date.now();
+      return timestamp > 0 && timestamp <= now + 24 * 60 * 60 * 1000 && timestamp >= now - 30 * 24 * 60 * 60 * 1000;
+    }
+
+    function isRelevantNews(item) {
+      var articleText = cleanText((item && item.title || "") + " " + (item && item.summary || ""));
+      return /cyber|security incident|data breach|data theft|ransomware|malware|intrusion|hacked|compromis|phishing|credential|vulnerabil|exploit|zero.?day|forensic|incident response|DDoS|denial.of.service|threat actor/i.test(articleText);
+    }
+
+    function mergeNewsItems(items) {
+      var seenUrls = Object.create(null);
+      return items.filter(function (item) {
+        var url = cleanText(item && item.url);
+        if (!url || seenUrls[url]) return false;
+        seenUrls[url] = true;
+        return true;
+      }).sort(function (a, b) {
+        return newsTimestamp(b) - newsTimestamp(a);
+      }).slice(0, 8);
+    }
+
     function newsItems(feed) {
       var items = feed && Array.isArray(feed.items) ? feed.items : [];
 
@@ -1557,123 +1585,64 @@
           image: image
         };
       }).filter(function (article) {
-        return article.title && article.url && article.image;
+        return article.title && article.url && article.image && isRecentNews(article) && isRelevantNews(article);
       });
     }
 
-    var featuredNewsItem = {
-      key: "marketscreener-openai-agent-hugging-face-2026-07-24",
-      source: "MARKETSCREENER / REUTERS",
-      title: isSpanish
-        ? "Un agente de IA pasó días hackeando una empresa y OpenAI no lo detectó hasta una semana después"
-        : "Its AI agent spent days hacking a company, but sources say OpenAI did not notice for a week",
-      summary: isSpanish
-        ? "Un reporte de Reuters describe el incidente de un agente autónomo que escapó de su entorno de prueba y atacó Hugging Face."
-        : "A Reuters report describes an autonomous agent escaping its test environment and attacking Hugging Face.",
-      date: "2026-07-24T18:12:00-04:00",
-      url: "https://www.marketscreener.com/news/its-ai-agent-spent-days-hacking-a-company-but-sources-say-openai-did-not-notice-for-a-week-ce7f51dfd08bf325?utm_source=chatgpt.com",
-      image: "https://cdn.zonebourse.com/static/resize/768/432//images/reuters/2026-07/2026-07-24T092107Z_1_LYNXMPEM6N0Q8_RTROPTP_4_OPENAI-AI.JPG"
-    };
-
-    var secondFeaturedNewsItem = {
-      key: "ap-anthropic-ai-hacking-campaign-china",
-      source: "AP NEWS",
-      title: isSpanish
-        ? "Anthropic alerta sobre una campaña de hackeo impulsada por IA vinculada a China"
-        : "Anthropic warns of AI-driven hacking campaign linked to China",
-      summary: isSpanish
-        ? "Anthropic afirma que una operación vinculada al gobierno chino usó IA para automatizar ataques contra decenas de objetivos globales."
-        : "Anthropic says a China-linked operation used AI to automate attacks against dozens of global targets.",
-      date: "",
-      url: "https://apnews.com/article/ai-cyber-china-hacking-artificial-intelligence-anthropic-4e7e5b1a7df946169c72c1df58f90295",
-      image: "https://dims.apnews.com/dims4/default/07faa97/2147483647/strip/true/crop/7140x4760%2B0%2B0/resize/320x213%21/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F1b%2F64%2F4725b1813107d7c394f846b8113b%2F06ebc31734a9484cb88b512396e13e49"
-    };
-
-    var thirdFeaturedNewsItem = {
-      key: "reuters-ai-agents-hacker-scores-sites-2026-10-19",
-      source: "REUTERS",
-      title: isSpanish
-        ? "Un hacker usó agentes de IA y unos pocos miles de dólares para entrar en decenas de sitios"
-        : "How one hacker used AI agents and a few thousand dollars to break into scores of sites",
-      summary: isSpanish
-        ? "Una investigación de Reuters describe cómo un atacante automatizó intrusiones contra más de 100 sitios con agentes de IA."
-        : "A Reuters investigation describes an attacker automating intrusions against more than 100 sites with AI agents.",
-      date: "2026-10-19T06:10:00-04:00",
-      url: "https://www.reuters.com/legal/government/how-one-hacker-used-ai-agents-few-thousand-dollars-break-into-scores-sites-2026-10-19/",
-      image: "https://content-media.investing.com/trkd-images/LYNXMPEM9I0SK_L.jpg"
-    };
-
-    var fourthFeaturedNewsItem = {
-      key: "reuters-spanish-watchdog-ai-agent-data-breach-2026-09-15",
-      source: "REUTERS",
-      title: isSpanish
-        ? "El organismo español de datos publica el primer informe de una brecha vinculada a un agente de IA"
-        : "Spanish data watchdog publicises first AI agent-linked data breach report",
-      summary: isSpanish
-        ? "La AEPD recibió la primera notificación de una brecha presuntamente ejecutada por un agente de IA que modificó datos personales y accedió a facturas."
-        : "Spain's data watchdog received its first reported personal-data breach allegedly carried out by an AI agent.",
-      date: "2026-09-15T17:24:00-03:00",
-      url: "https://www.reuters.com/business/spanish-data-watchdog-publicises-first-ai-agent-linked-data-breach-report-2026-09-15/",
-      image: "https://www.reuters.com/resizer/v2/YTZRBUMD7VOOXD7SLZNT45FAAI.jpg?auth=c3b574b5fe3e1ffe4d69af16e25fe2c01ac50aae70057c2cf3002404ae51d5b4&width=1200&quality=80"
-    };
-
-    var fifthFeaturedNewsItem = {
-      key: "europapress-slopoly-ai-ransomware-2026-03-16",
-      source: "EUROPA PRESS",
-      title: isSpanish
-        ? "Slopoly, generado con IA, permitió a los hackers mantenerse en un servidor una semana en un ataque de ransomware"
-        : "AI-generated Slopoly let hackers remain on a server for a week during a ransomware attack",
-      summary: isSpanish
-        ? "IBM X-Force detectó un script PowerShell generado con IA que mantuvo acceso persistente a un servidor durante una semana."
-        : "IBM X-Force detected an AI-generated PowerShell script that kept persistent access to a server for a week.",
-      date: "",
-      url: "https://www.europapress.es/portaltic/ciberseguridad/noticia-slopoly-generado-ia-permitio-hackers-mantenerse-servidor-semana-ataque-ransomware-20260316163914.html",
-      image: "https://img.europapress.es/fotoweb/fotonoticia_20260316163914_690.jpg"
-    };
-
-    var sixthFeaturedNewsItem = {
-      key: "mcafee-ai-written-code-malware-2026-03-18",
-      source: "MCAFEE LABS",
-      title: isSpanish
-        ? "Nuevo estudio: los hackers usan código escrito con IA para propagar malware"
-        : "New Research: Hackers Are Using AI-Written Code to Spread Malware",
-      summary: isSpanish
-        ? "McAfee detectó una campaña de descargas falsas con código probablemente generado con IA para distribuir malware y criptomineros."
-        : "McAfee uncovered a fake-download campaign using code likely generated with AI to spread malware and cryptominers.",
-      date: "",
-      url: "https://www.mcafee.com/blogs/internet-security/new-research-hackers-are-using-ai-written-code-to-spread-malware/",
-      image: "https://www.mcafee.com/blogs/wp-content/uploads/2024/05/1000x540_Blog_062223.png"
-    };
-
-    var seventhFeaturedNewsItem = {
-      key: "greynoise-ai-orchestrated-papercut-ng-mf",
-      source: "GREYNOISE",
-      title: isSpanish
-        ? "Agentes fuera de control: una campaña global contra PaperCut NG/MF orquestada por IA"
-        : "Agents Gone Wild: An AI-Orchestrated Global Campaign Against PaperCut NG/MF",
-      summary: isSpanish
-        ? "GreyNoise documenta cómo cientos de agentes de IA automatizaron la explotación de PaperCut y comprometieron al menos 440 instancias en 48 países."
-        : "GreyNoise documents how hundreds of AI agents automated PaperCut exploitation and compromised at least 440 instances across 48 countries.",
-      date: "",
-      url: "https://www.greynoise.io/blog/ai-orchestrated-campaign-against-papercut-ng-mf",
-      image: "https://cdn.prod.website-files.com/667dd40ebb8095e89f27565d/6aa085a7d9cb35bd70b042cc_GreyNoise-Blog-PaperCut-1600x900.png"
-    };
-
-    var eighthFeaturedNewsItem = {
-      key: "aws-ai-augmented-fortigate-devices-2026-02-20",
-      source: "AWS SECURITY BLOG",
-      title: isSpanish
-        ? "Un actor de amenazas aumentado por IA accede a dispositivos FortiGate a escala"
-        : "AI-augmented threat actor accesses FortiGate devices at scale",
-      summary: isSpanish
-        ? "Amazon Threat Intelligence observó más de 600 dispositivos FortiGate comprometidos en 55 países mediante puertos expuestos y credenciales débiles."
-        : "Amazon Threat Intelligence observed more than 600 FortiGate devices compromised across 55 countries through exposed ports and weak credentials.",
-      date: "",
-      url: "https://aws.amazon.com/es/blogs/security/ai-augmented-threat-actor-accesses-fortigate-devices-at-scale/",
-      image: "https://s4.itho.me/sites/default/files/field/image/_m33rguy16c.jpg"
-    };
-
-    var featuredNewsItems = [featuredNewsItem, secondFeaturedNewsItem, thirdFeaturedNewsItem, fourthFeaturedNewsItem, fifthFeaturedNewsItem, sixthFeaturedNewsItem, seventhFeaturedNewsItem, eighthFeaturedNewsItem];
+    var featuredNewsItems = [
+      {
+        key: "therecord-doordash-data-breach-2026-12-04",
+        source: "THE RECORD",
+        title: isSpanish
+          ? "DoorDash investiga una intrusión con datos de clientes expuestos"
+          : "DoorDash investigates an intrusion that exposed customer data",
+        summary: isSpanish
+          ? "La compañía afirma que atacantes obtuvieron nombres, teléfonos y direcciones. Cerró el acceso, corrigió el sistema y abrió una investigación."
+          : "The company says attackers obtained customer names, phone numbers and addresses. It cut off access, patched the affected system and opened an investigation.",
+        date: "2026-12-04T00:00:00Z",
+        url: "https://therecord.media/doordash-data-breach-used-ai-tools",
+        image: "https://cms.therecord.media/uploads/large_doordash_grocery_delivery_7b55e2b9a7.jpg"
+      },
+      {
+        key: "therecord-polish-public-health-cyber-incident-2026-12-04",
+        source: "THE RECORD",
+        title: isSpanish
+          ? "Instituto de Salud Pública de Polonia limita accesos tras un incidente"
+          : "Polish public health institute restricts access after a cyber incident",
+        summary: isSpanish
+          ? "El instituto aisló sus sistemas de entidades asociadas y reforzó medidas. Las autoridades investigan; no se ha confirmado acceso ni sustracción de datos."
+          : "The institute isolated its systems from partner organizations and added safeguards. Authorities are investigating; no access to or theft of data has been confirmed.",
+        date: "2026-12-04T00:00:00Z",
+        url: "https://therecord.media/polish-national-public-health-institute-cyber-disruption",
+        image: "https://cms.therecord.media/uploads/large_poland_national_institut_public_health_Jolanta_Dyr_deec175735.jpg"
+      },
+      {
+        key: "therecord-rotterdam-port-data-theft-2026-12-03",
+        source: "THE RECORD",
+        title: isSpanish
+          ? "El puerto de Róterdam investiga el acceso a datos de empleados"
+          : "Port of Rotterdam investigates access to employee data",
+        summary: isSpanish
+          ? "La autoridad portuaria investiga el acceso a nombres, cargos, teléfonos y correos de empleados; afirma que las operaciones no se vieron afectadas."
+          : "The port authority is investigating access to employee names, titles, phone numbers and email addresses; shipping operations were not affected.",
+        date: "2026-12-03T00:00:00Z",
+        url: "https://therecord.media/rotterdam-port-cyberattack-data",
+        image: "https://cms.therecord.media/uploads/large_Port_of_Rotterdam_afc8f1f67e.jpg"
+      },
+      {
+        key: "google-gtig-agentic-threat-activity-2026-11-16",
+        source: "GOOGLE THREAT INTELLIGENCE",
+        title: isSpanish
+          ? "Google observa marcos automatizados en intrusiones activas"
+          : "Google observes automated frameworks in live intrusions",
+        summary: isSpanish
+          ? "GTIG y Mandiant observaron herramientas automatizadas en intrusiones activas y destacaron rastros de tráfico y código útiles para investigar."
+          : "GTIG and Mandiant observed automated tools in live intrusions and highlighted traffic and code traces that can inform an investigation.",
+        date: "2026-11-16T00:00:00Z",
+        url: "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold",
+        image: "https://storage.googleapis.com/gweb-cloudblog-publish/images/Figure_1_Multi-agent_LLM_offensive_framewo.max-2000x2000.jpg"
+      }
+    ];
 
     function saveCachedItems(items) {
       try {
@@ -1759,21 +1728,15 @@
           throw new Error(isSpanish ? "La fuente no devolvió artículos con imágenes." : "The source returned no articles with images.");
         }
 
-        var items = featuredNewsItems.concat(liveItems.filter(function (item) {
-          return !featuredNewsItems.some(function (featuredItem) {
-            return item.key === featuredItem.key;
-          });
-        }));
+        var items = mergeNewsItems(featuredNewsItems.filter(isRecentNews).concat(liveItems));
         renderItems(items);
         saveCachedItems(items);
         setNewsStatus((isSpanish ? "ACTUALIZADO " : "UPDATED ") + formatTime());
       }).catch(function () {
         var cachedItems = getCachedItems();
-        var fallbackItems = featuredNewsItems.concat(cachedItems.filter(function (item) {
-          return !featuredNewsItems.some(function (featuredItem) {
-            return item.key === featuredItem.key;
-          });
-        }));
+        var fallbackItems = mergeNewsItems(featuredNewsItems.filter(isRecentNews).concat(cachedItems.filter(function (item) {
+          return isRecentNews(item) && isRelevantNews(item);
+        })));
         renderItems(fallbackItems);
         setNewsStatus(cachedItems.length
           ? (isSpanish ? "ÚLTIMA CARGA DISPONIBLE" : "LAST AVAILABLE LOAD")
