@@ -24193,6 +24193,7 @@ body .site-shell > main > .threat-news-section .threat-news-heading {
 
 body .site-shell > main > .threat-news-section .threat-news-heading h2 {
   max-width: 1040px;
+  letter-spacing: 0.005em;
   font-size: clamp(1.8rem, 3vw, 3.35rem);
   line-height: 1.27;
   white-space: normal;
@@ -24201,7 +24202,7 @@ body .site-shell > main > .threat-news-section .threat-news-heading h2 {
 
 body .site-shell > main > .threat-news-section .threat-news-heading h2 em {
   display: block;
-  margin-top: clamp(38px, 4vw, 64px);
+  margin-top: 0.28em;
 }
 
 @media (max-width: 760px) {
