@@ -1492,7 +1492,7 @@
       ? "https://www.welivesecurity.com/la-es/feed/"
       : "https://thehackernews.com/feeds/posts/default?alt=rss";
     var newsFeedUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(sourceFeedUrl);
-    var cacheKey = "alcanox-real-cyber-news-v3-" + (isSpanish ? "es" : "en");
+    var cacheKey = "alcanox-real-cyber-news-v4-" + (isSpanish ? "es" : "en");
     var refreshInterval = 45 * 60 * 1000;
     var newsLoaded = false;
     var newsInterval = 0;
@@ -1650,6 +1650,45 @@
       }
     ];
 
+    featuredNewsItems = featuredNewsItems.concat([
+      {
+        key: "eset-brecha-poca-informacion-2026",
+        source: "WELIVESECURITY / ESET",
+        title: isSpanish ? "Qué hacer cuando una empresa informa una brecha con pocos detalles" : "What to do when a company reports a breach with few details",
+        summary: isSpanish ? "ESET explica cómo interpretar una notificación de brecha y qué medidas considerar ante información limitada." : "ESET explains how to interpret a breach notice and respond when details are limited.",
+        date: "2026-10-19T00:00:00Z",
+        url: "https://www.welivesecurity.com/es/seguridad-digital/que-hacer-ante-una-brecha-de-datos-con-poca-informacion/",
+        image: "https://web-assets.esetstatic.com/blog/2026/10-26/breach-notice-vague.png"
+      },
+      {
+        key: "eset-vulnerabilidades-php-linux-gitlab-2026",
+        source: "WELIVESECURITY / ESET",
+        title: isSpanish ? "Vulnerabilidades en PHP, Linux y GitLab: lecciones de una semana crítica" : "PHP, Linux and GitLab vulnerabilities: lessons from a critical week",
+        summary: isSpanish ? "Un análisis de vulnerabilidades e incidentes de cadena de suministro muestra la importancia de revisar accesos y sistemas expuestos." : "An analysis of vulnerabilities and supply chain incidents highlights exposed systems and access controls.",
+        date: "2026-10-25T00:00:00Z",
+        url: "https://www.welivesecurity.com/es/seguridad-corporativa/semana-negra-ciberseguridad-php-linux-gitlab/",
+        image: "https://web-assets.esetstatic.com/blog/2026/10-26/live-cortex-1920x1080-1.png"
+      },
+      {
+        key: "eset-apt-report-2026",
+        source: "WELIVESECURITY / ESET",
+        title: isSpanish ? "ESET analiza la actividad de grupos de amenazas persistentes" : "ESET analyzes persistent threat group activity",
+        summary: isSpanish ? "El informe reúne investigaciones sobre campañas, herramientas y actividad de grupos de amenazas observadas durante 2026." : "The report brings together research on campaigns, tools and threat group activity observed in 2026.",
+        date: "2026-11-01T00:00:00Z",
+        url: "https://www.welivesecurity.com/es/informes/reporte-actividad-apt-activity-report-q2-2026-q3-2026/",
+        image: "https://web-assets.esetstatic.com/blog/2026/10-26/eset-apt-activity-report-q2-q3-2026.jpg"
+      },
+      {
+        key: "eset-ia-casos-2026",
+        source: "WELIVESECURITY / ESET",
+        title: isSpanish ? "Inteligencia artificial y ciberseguridad: qué muestran los casos de 2026" : "AI and cybersecurity: what the 2026 cases reveal",
+        summary: isSpanish ? "ESET revisa casos documentados y sus lecciones para la detección y respuesta ante ataques asistidos por IA." : "ESET reviews documented cases and their lessons for detecting and responding to AI-assisted attacks.",
+        date: "2026-10-27T00:00:00Z",
+        url: "https://www.welivesecurity.com/es/seguridad-digital/inteligencia-artificial-ciberseguridad-casos-2026/",
+        image: "https://web-assets.esetstatic.com/blog/2026/10-26/inteligencia-artificial-casos-2026-ciberseguridad.jpg"
+      }
+    ]);
+
     function saveCachedItems(items) {
       try {
         window.localStorage.setItem(cacheKey, JSON.stringify({
@@ -1734,13 +1773,13 @@
           throw new Error(isSpanish ? "La fuente no devolvió artículos con imágenes." : "The source returned no articles with images.");
         }
 
-        var items = mergeNewsItems(featuredNewsItems.filter(isRecentNews).concat(liveItems));
+        var items = mergeNewsItems(featuredNewsItems.concat(liveItems));
         renderItems(items);
         saveCachedItems(items);
         setNewsStatus((isSpanish ? "ACTUALIZADO " : "UPDATED ") + formatTime());
       }).catch(function () {
         var cachedItems = getCachedItems();
-        var fallbackItems = mergeNewsItems(featuredNewsItems.filter(isRecentNews).concat(cachedItems.filter(function (item) {
+        var fallbackItems = mergeNewsItems(featuredNewsItems.concat(cachedItems.filter(function (item) {
           return isRecentNews(item) && isRelevantNews(item);
         })));
         renderItems(fallbackItems);

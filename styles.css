@@ -24194,20 +24194,20 @@ body .site-shell > main > .threat-news-section .threat-news-heading {
 body .site-shell > main > .threat-news-section .threat-news-heading h2 {
   max-width: 1040px;
   font-size: clamp(1.8rem, 3vw, 3.35rem);
-  line-height: 1.03;
+  line-height: 1.16;
   white-space: normal;
   text-wrap: balance;
 }
 
 body .site-shell > main > .threat-news-section .threat-news-heading h2 em {
   display: block;
-  margin-top: 0.14em;
+  margin-top: 0.28em;
 }
 
 @media (max-width: 760px) {
   body .site-shell > main > .threat-news-section .threat-news-heading h2 {
     font-size: clamp(1.65rem, 8.3vw, 2.45rem);
-    line-height: 1.05;
+    line-height: 1.16;
   }
 }
 
