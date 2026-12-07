@@ -24201,7 +24201,7 @@ body .site-shell > main > .threat-news-section .threat-news-heading h2 {
 
 body .site-shell > main > .threat-news-section .threat-news-heading h2 em {
   display: block;
-  margin-top: 0.48em;
+  margin-top: clamp(38px, 4vw, 64px);
 }
 
 @media (max-width: 760px) {
