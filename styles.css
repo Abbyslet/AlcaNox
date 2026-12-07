@@ -24194,6 +24194,7 @@ body .site-shell > main > .threat-news-section .threat-news-heading {
 body .site-shell > main > .threat-news-section .threat-news-heading h2 {
   max-width: 1040px;
   letter-spacing: 0.005em;
+  word-spacing: 0.18em;
   font-size: clamp(1.8rem, 3vw, 3.35rem);
   line-height: 1.27;
   white-space: normal;
