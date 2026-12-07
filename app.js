@@ -1488,8 +1488,11 @@
   function initThreatNews() {
     var grid = document.getElementById("threatNewsGrid");
     var status = document.getElementById("threatNewsStatus");
-    var newsFeedUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://thehackernews.com/feeds/posts/default?alt=rss");
-    var cacheKey = "alcanox-real-cyber-news-v2";
+    var sourceFeedUrl = isSpanish
+      ? "https://www.welivesecurity.com/la-es/feed/"
+      : "https://thehackernews.com/feeds/posts/default?alt=rss";
+    var newsFeedUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(sourceFeedUrl);
+    var cacheKey = "alcanox-real-cyber-news-v3-" + (isSpanish ? "es" : "en");
     var refreshInterval = 45 * 60 * 1000;
     var newsLoaded = false;
     var newsInterval = 0;
@@ -1553,7 +1556,10 @@
 
     function isRelevantNews(item) {
       var articleText = cleanText((item && item.title || "") + " " + (item && item.summary || ""));
-      return /cyber|security incident|data breach|data theft|ransomware|malware|intrusion|hacked|compromis|phishing|credential|vulnerabil|exploit|zero.?day|forensic|incident response|DDoS|denial.of.service|threat actor/i.test(articleText);
+      var relevancePattern = isSpanish
+        ? /ciber|seguridad|brecha|filtraci[oó]n|robo de datos|ransomware|malware|intrusi[oó]n|ataque|compromet|phishing|credencial|vulnerabilidad|exploit|d[ií]a cero|forense|incidente|amenaza|spyware|troyano|backdoor|botnet|estafa|suplantaci[oó]n|fraude|c[oó]digo malicioso/i
+        : /cyber|security incident|data breach|data theft|ransomware|malware|intrusion|hacked|compromis|phishing|credential|vulnerabil|exploit|zero.?day|forensic|incident response|DDoS|denial.of.service|threat actor/i;
+      return relevancePattern.test(articleText);
     }
 
     function mergeNewsItems(items) {
@@ -1577,7 +1583,7 @@
         var image = getArticleImage(article);
         return {
           key: cleanText(article.guid || article.link || title),
-          source: "THE HACKER NEWS",
+          source: isSpanish ? "WELIVESECURITY / ESET" : "THE HACKER NEWS",
           title: title,
           summary: summary,
           date: article.pubDate,
